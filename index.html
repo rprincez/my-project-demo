@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Project Demo: BI & Cybersecurity</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons for iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Body Styling --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212; /* Dark background */
+            /* Subtle radial gradient for a modern tech look */
+            background-image: radial-gradient(circle at 10% 10%, rgba(220, 38, 38, 0.1), transparent 30%),
+                              radial-gradient(circle at 90% 80%, rgba(220, 38, 38, 0.1), transparent 30%);
+            color: #e5e7eb; /* Default text color (Gray 200) */
+        }
+
+        /* --- Glassmorphism Card Effect --- */
+        .glass-card {
+            background: rgba(23, 23, 23, 0.5); /* Semi-transparent background */
+            backdrop-filter: blur(12px); /* Frosted glass effect */
+            border: 1px solid rgba(64, 64, 64, 0.3); /* Subtle border */
+            transition: all 0.3s ease; /* Smooth transition for hover effects */
+        }
+        .glass-card:hover {
+            border-color: rgba(220, 38, 38, 0.4); /* Highlight border on hover */
+            transform: translateY(-4px); /* Slight lift effect on hover */
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2); /* Soft shadow for depth */
+        }
+
+        /* --- Sider AI Panel Animation --- */
+        .sider-ai {
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* Smooth slide-in/out transition */
+            transform: translateX(100%); /* Initially hidden off-screen to the right */
+        }
+        .sider-ai.open {
+            transform: translateX(0); /* Slides into view when 'open' class is added */
+        }
+        .chat-bubble {
+            max-width: 80%; /* Ensures chat bubbles don't take the full width */
+        }
+
+        /* --- Loading Spinner Logic for Chat --- */
+        #chat-window .loader {
+             display: none; /* Hidden by default */
+        }
+        #chat-window.loading .loader {
+            display: flex; /* Shown when chat is loading */
+        }
+         #chat-window.loading #chat-messages {
+            display: none; /* Hides message area during initial load */
+        }
+
+        /* --- AI Typing Indicator Animation --- */
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ================================================= -->
+    <!-- HEADER & NAVIGATION -->
+    <!-- ================================================= -->
+    <header class="bg-black/60 backdrop-blur-sm sticky top-0 z-50 border-b border-neutral-800">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-white">
+                <span class="text-red-500">Project:</span> Field Study 2.0
+            </h1>
+            <div class="hidden md:flex items-center space-x-6 text-sm">
+                <a href="#dashboards" class="hover:text-red-500 transition-colors duration-300">Dashboards</a>
+                <a href="#swot" class="hover:text-red-500 transition-colors duration-300">SWOT Analysis</a>
+                <a href="#cybersecurity" class="hover:text-red-500 transition-colors duration-300">Security Tips</a>
+                <a href="#team" class="hover:text-red-500 transition-colors duration-300">The Team</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================================================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================= -->
+    <main class="container mx-auto px-6 py-12 md:py-16">
+        
+        <!-- Introduction Section -->
+        <section id="intro" class="text-center mb-16 md:mb-24">
+            <h2 class="text-4xl md:text-6xl font-extrabold mb-4 text-white tracking-tight">From Theory to Practice</h2>
+            <p class="max-w-3xl mx-auto text-neutral-400 text-base md:text-lg">
+                An advanced demo built on our field study at Strategy Inc., showcasing interactive BI concepts, cybersecurity awareness, and project insights powered by the Gemini API.
+            </p>
+        </section>
+
+        <!-- BI Dashboards Section -->
+        <section id="dashboards" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl md:text-4xl font-bold text-white">BI Dashboard Showcase</h3>
+                <p class="text-neutral-400 mt-2">Visualizing data to uncover actionable insights.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Each div is a "glass-card" containing a canvas for a chart -->
+                <div class="glass-card p-6 rounded-2xl"><h4 class="text-lg font-semibold mb-4 text-white">Quarterly Sales Performance</h4><div class="h-64"><canvas id="salesChart"></canvas></div></div>
+                <div class="glass-card p-6 rounded-2xl"><h4 class="text-lg font-semibold mb-4 text-white">User Engagement by Platform</h4><div class="h-64"><canvas id="engagementChart"></canvas></div></div>
+                <div class="glass-card p-6 rounded-2xl"><h4 class="text-lg font-semibold mb-4 text-white">Server Health Status</h4><div class="h-64 flex flex-col justify-center items-center"><canvas id="uptimeChart"></canvas></div></div>
+            </div>
+        </section>
+
+        <!-- Interactive SWOT Analysis Section -->
+        <section id="swot" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl md:text-4xl font-bold text-white">Interactive SWOT Analysis</h3>
+                <p class="text-neutral-400 mt-2">Click each card to see our findings on Strategy Inc.</p>
+                <!-- Button to trigger Gemini API for SWOT analysis -->
+                <button id="generate-swot-insights" class="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg inline-flex items-center transition-transform duration-300 hover:scale-105">
+                    <i data-lucide="sparkles" class="mr-2"></i> Generate Strategic Insights
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Each SWOT card holds its content in a data-content attribute for JS to pick up -->
+                <div class="swot-card glass-card p-6 rounded-2xl cursor-pointer" data-content="Powerful AI integration, strong data governance, and alignment with international compliance frameworks. A leader in secure enterprise analytics."><h4 class="text-xl font-bold text-green-400">Strengths</h4><p class="text-sm text-neutral-400 mt-2">Internal positive attributes.</p></div>
+                <div class="swot-card glass-card p-6 rounded-2xl cursor-pointer" data-content="High platform complexity with a steep learning curve. Premium pricing may limit adoption by smaller enterprises."><h4 class="text-xl font-bold text-yellow-400">Weaknesses</h4><p class="text-sm text-neutral-400 mt-2">Internal negative factors.</p></div>
+                <div class="swot-card glass-card p-6 rounded-2xl cursor-pointer" data-content="Huge growth potential in the AI-driven analytics market. Expansion into regulated industries and cloud-based platforms offers new revenue streams."><h4 class="text-xl font-bold text-blue-400">Opportunities</h4><p class="text-sm text-neutral-400 mt-2">External favorable conditions.</p></div>
+                <div class="swot-card glass-card p-6 rounded-2xl cursor-pointer" data-content="Operates in a highly competitive market against rivals like Tableau and Power BI. Financial volatility tied to cryptocurrency adds risk."><h4 class="text-xl font-bold text-red-500">Threats</h4><p class="text-sm text-neutral-400 mt-2">External challenges and risks.</p></div>
+            </div>
+            <!-- This div displays the content of the clicked SWOT card -->
+            <div id="swot-content" class="mt-8 glass-card p-6 rounded-2xl min-h-[100px] flex items-center justify-center text-center text-neutral-300 transition-opacity duration-300 opacity-0">Select a category to view details.</div>
+            <!-- This container will hold the AI-generated insights -->
+            <div id="swot-insights-container" class="mt-6 hidden">
+                <div id="swot-insights-content" class="glass-card p-6 rounded-2xl">
+                    <h4 class="text-xl font-bold text-white mb-4">✨ AI-Generated Strategic Insights</h4>
+                    <div id="swot-insights-text" class="text-neutral-300"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cybersecurity Tips Section -->
+        <section id="cybersecurity" class="mb-16 md:mb-24">
+             <div class="text-center mb-12">
+                <h3 class="text-3xl md:text-4xl font-bold text-white">Cybersecurity Essentials</h3>
+                <p class="text-neutral-400 mt-2">Key practices to protect your digital life.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Each div is a tip card with an icon and text -->
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="key-round" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Use Strong, Unique Passwords</h4><p class="text-sm text-neutral-400">Mix cases, numbers, and symbols. Use a password manager.</p></div></div>
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="smartphone-locking" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Enable 2FA/MFA</h4><p class="text-sm text-neutral-400">Two-Factor Authentication is your best defense against stolen passwords.</p></div></div>
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="fish" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Spot Phishing Scams</h4><p class="text-sm text-neutral-400">Don't click suspicious links. Always verify the sender's email address.</p></div></div>
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="shield-check" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Update Your Devices</h4><p class="text-sm text-neutral-400">Software updates contain critical security patches. Don't ignore them.</p></div></div>
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="wifi-off" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Secure Public Wi-Fi</h4><p class="text-sm text-neutral-400">Avoid sensitive tasks on public networks. A VPN adds a crucial layer of privacy.</p></div></div>
+                <div class="glass-card p-6 rounded-2xl flex items-start space-x-4"><div class="flex-shrink-0 w-10 h-10 bg-neutral-800 rounded-lg flex items-center justify-center"><i data-lucide="save" class="text-red-500"></i></div><div><h4 class="font-bold text-white">Back Up Important Data</h4><p class="text-sm text-neutral-400">Regular backups protect you from ransomware and hardware failure.</p></div></div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="team" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl md:text-4xl font-bold text-white">Meet the Project Team</h3>
+                <p class="text-neutral-400 mt-2">The students behind this field study and project.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Team member profiles with placeholder images -->
+                <div class="text-center"><div class="relative w-24 h-24 mx-auto mb-4"><img src="https://placehold.co/96x96/171717/ef4444?text=PR" class="rounded-full w-full h-full object-cover border-2 border-neutral-700" alt="Prince Raj"></div><h4 class="font-bold text-white">Prince Raj</h4><p class="text-sm text-red-500">Team Lead</p></div>
+                <div class="text-center"><div class="relative w-24 h-24 mx-auto mb-4"><img src="https://placehold.co/96x96/171717/ef4444?text=AS" class="rounded-full w-full h-full object-cover border-2 border-neutral-700" alt="Abdul Sami Shaikh"></div><h4 class="font-bold text-white">Abdul Sami Shaikh</h4><p class="text-sm text-red-500">Researcher</p></div>
+                <div class="text-center"><div class="relative w-24 h-24 mx-auto mb-4"><img src="https://placehold.co/96x96/171717/ef4444?text=SS" class="rounded-full w-full h-full object-cover border-2 border-neutral-700" alt="Satyam Singh"></div><h4 class="font-bold text-white">Satyam Singh</h4><p class="text-sm text-red-500">Analyst</p></div>
+                <div class="text-center"><div class="relative w-24 h-24 mx-auto mb-4"><img src="https://placehold.co/96x96/171717/ef4444?text=GS" class="rounded-full w-full h-full object-cover border-2 border-neutral-700" alt="Gaurav Shende"></div><h4 class="font-bold text-white">Gaurav Shende</h4><p class="text-sm text-red-500">Developer</p></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================= -->
+    <!-- SIDER AI CHATBOT -->
+    <!-- ================================================= -->
+    <!-- Floating button to open the chatbot panel -->
+    <button id="open-sider-btn" class="fixed bottom-6 right-6 bg-red-600 hover:bg-red-700 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-110 z-50">
+        <i data-lucide="message-circle" class="w-7 h-7"></i>
+    </button>
+    
+    <!-- The main panel for the chatbot -->
+    <div id="sider-ai-panel" class="sider-ai fixed top-0 right-0 h-full w-full max-w-md bg-neutral-900 border-l border-neutral-800 shadow-2xl z-50 flex flex-col">
+        <!-- Chatbot header -->
+        <div class="flex items-center justify-between p-4 border-b border-neutral-800">
+            <h3 class="text-lg font-bold text-white flex items-center"><i data-lucide="sparkles" class="text-red-500 mr-2"></i>Sider AI Help</h3>
+            <button id="close-sider-btn" class="text-neutral-400 hover:text-white"><i data-lucide="x"></i></button>
+        </div>
+        <!-- Window where messages are displayed -->
+        <div id="chat-window" class="flex-1 p-4 overflow-y-auto loading">
+            <div class="loader h-full flex items-center justify-center text-neutral-400">Loading chat...</div>
+            <div id="chat-messages" class="space-y-4"></div>
+        </div>
+        <!-- Input area for typing messages -->
+        <div class="p-4 border-t border-neutral-800">
+            <div class="flex items-center space-x-2">
+                <input type="text" id="chat-input" placeholder="Ask your doubt..." class="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-red-600" disabled>
+                <button id="send-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg disabled:opacity-50" disabled><i data-lucide="send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- FOOTER -->
+    <!-- ================================================= -->
+    <footer class="border-t border-neutral-800 mt-16 md:mt-24">
+        <div class="container mx-auto px-6 py-6 text-center text-neutral-500">
+            <p>A project by Prince Raj, Abdul Sami Shaikh, Satyam Singh & Gaurav Shende.</p>
+            <p class="text-sm">ASM's CSIT, Pune | Academic Year 2025-26</p>
+        </div>
+    </footer>
+
+    <!-- ================================================= -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ================================================= -->
+    <script type="module">
+        // Import necessary Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc, updateDoc, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- UI Interaction Logic (Non-Firebase) ---
+        // SWOT Analysis Interaction: Updates the content display when a card is clicked.
+        const swotCards = document.querySelectorAll('.swot-card');
+        const swotContent = document.getElementById('swot-content');
+        swotCards.forEach(card => card.addEventListener('click', () => {
+            swotContent.style.opacity = '0'; // Fade out
+            setTimeout(() => {
+                swotContent.textContent = card.dataset.content; // Update text
+                swotContent.style.opacity = '1'; // Fade in
+            }, 300);
+        }));
+        
+        // Sider AI Panel UI: Toggles the visibility of the chatbot panel.
+        const openSiderBtn = document.getElementById('open-sider-btn');
+        const closeSiderBtn = document.getElementById('close-sider-btn');
+        const siderPanel = document.getElementById('sider-ai-panel');
+        openSiderBtn.addEventListener('click', () => siderPanel.classList.add('open'));
+        closeSiderBtn.addEventListener('click', () => siderPanel.classList.remove('open'));
+        
+        // Initialize Lucide Icons on the page
+        lucide.createIcons();
+
+        // --- Chart.js Setup ---
+        // Reusable options for chart styling
+        const chartOptions = (color) => ({ maintainAspectRatio: false, plugins: { legend: { labels: { color: '#a3a3a3' } } }, scales: { y: { beginAtZero: true, ticks: { color: '#a3a3a3' }, grid: { color: 'rgba(64, 64, 64, 0.5)' } }, x: { ticks: { color: '#a3a3a3' }, grid: { color: 'rgba(64, 64, 64, 0.5)' } } } });
+        // 1. Sales Chart (Bar)
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, { type: 'bar', data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets: [{ label: 'Sales (in $M)', data: [12, 19, 9, 17], backgroundColor: 'rgba(220, 38, 38, 0.6)', borderColor: 'rgba(239, 68, 68, 1)', borderWidth: 1, borderRadius: 4, }] }, options: chartOptions('red') });
+        // 2. Engagement Chart (Doughnut)
+        const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+        new Chart(engagementCtx, { type: 'doughnut', data: { labels: ['Web App', 'Mobile App', 'API'], datasets: [{ label: 'User Engagement', data: [300, 150, 100], backgroundColor: ['rgba(220, 38, 38, 0.7)', 'rgba(234, 88, 12, 0.7)', 'rgba(124, 58, 237, 0.7)'], borderColor: '#171717', borderWidth: 3, }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#a3a3a3' } } } } });
+        // 3. Uptime Chart (Doughnut with custom text)
+        const uptimeCtx = document.getElementById('uptimeChart').getContext('2d');
+        new Chart(uptimeCtx, { type: 'doughnut', data: { labels: ['Uptime', 'Downtime'], datasets: [{ data: [99.9, 0.1], backgroundColor: ['rgba(220, 38, 38, 0.8)', 'rgba(64, 64, 64, 0.5)'], borderColor: '#171717', borderWidth: 5, circumference: 180, rotation: 270, }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, cutout: '70%' }, plugins: [{ id: 'centerText', beforeDraw(chart) { const { ctx, width, height } = chart; ctx.save(); const fontSize = (height / 114).toFixed(2); ctx.font = `bold ${fontSize}rem Inter`; ctx.textBaseline = 'middle'; const text = '99.9%'; const textX = Math.round((width - ctx.measureText(text).width) / 2); const textY = height / 1.5; ctx.fillStyle = '#e5e7eb'; ctx.fillText(text, textX, textY); const subtext = 'Health'; const subtextFontSize = (height / 200).toFixed(2); ctx.font = `${subtextFontSize}rem Inter`; const subtextX = Math.round((width - ctx.measureText(subtext).width) / 2); const subtextY = textY + 20; ctx.fillStyle = '#a3a3a3'; ctx.fillText(subtext, subtextX, subtextY); ctx.restore(); } }] });
+
+
+        // --- Gemini API & Firebase Integration ---
+        // Dynamically get App ID and Firebase config from the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "YOUR_API_KEY", authDomain: "YOUR_AUTH_DOMAIN", projectId: "YOUR_PROJECT_ID" };
+
+        // Declare variables for Firebase services and DOM elements
+        let db, auth, chatDocRef, unsubscribeChat;
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatWindow = document.getElementById('chat-window');
+        const chatMessagesContainer = document.getElementById('chat-messages');
+
+        /**
+         * Asynchronously calls the Gemini API to generate text content.
+         * Includes exponential backoff for retries to handle potential API throttling.
+         * @param {string} prompt The user prompt to send to the model.
+         * @param {number} retries Number of retry attempts in case of failure.
+         * @param {number} delay Delay between retries in milliseconds.
+         * @returns {Promise<string>} The generated text from the API.
+         */
+        async function callGeminiAPI(prompt, retries = 3, delay = 1000) {
+            const apiKey = ""; // The environment provides the key, so this is left empty.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+            // Retry loop
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                    
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (text) return text; // Success
+                    else throw new Error("Invalid response structure from API.");
+
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    if (i < retries - 1) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2; // Double the delay for the next retry
+                    } else {
+                        return "Sorry, I couldn't get a response from the AI. Please try again later."; // Final failure
+                    }
+                }
+            }
+        }
+
+        // Initialize Firebase services
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (error) {
+            console.error("Firebase initialization failed:", error);
+            chatMessagesContainer.innerHTML = `<p class="text-center text-red-500">Error connecting to the database.</p>`;
+            chatWindow.classList.remove('loading');
+        }
+
+        // Firebase authentication state listener
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // If user is signed in, enable chat and set up database listeners
+                chatInput.disabled = false; sendBtn.disabled = false;
+                const chatDocId = "live-chat-session"; // Use one chat room for all users
+                chatDocRef = doc(db, `artifacts/${appId}/public/data/chats/${chatDocId}`);
+                listenToChat();
+            } else {
+                // If no user, attempt to sign in anonymously
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+                    else await signInAnonymously(auth);
+                } catch (error) {
+                    console.error("Anonymous sign-in failed:", error);
+                    chatMessagesContainer.innerHTML = `<p class="text-center text-red-500">Authentication failed. Chat is disabled.</p>`;
+                    chatWindow.classList.remove('loading');
+                }
+            }
+        });
+        
+        /**
+         * Sets up a real-time listener on the chat document in Firestore.
+         * The 'onSnapshot' function automatically updates the UI whenever the data changes.
+         */
+        function listenToChat() {
+            if (unsubscribeChat) unsubscribeChat(); // Detach any old listener
+            unsubscribeChat = onSnapshot(chatDocRef, (docSnap) => {
+                chatWindow.classList.remove('loading');
+                chatMessagesContainer.innerHTML = ''; 
+                if (docSnap.exists()) {
+                    const messages = docSnap.data().messages || [];
+                    if (messages.length === 0) {
+                        // Display a welcome message if the chat is empty
+                        chatMessagesContainer.innerHTML = `<div class="flex items-start space-x-3"><div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div><div class="chat-bubble bg-neutral-800 p-3 rounded-lg rounded-tl-none"><p class="text-sm">Hi there! I'm Sider AI, now powered by Gemini. Ask me a question about this project.</p></div></div>`;
+                    } else {
+                        messages.forEach(msg => appendMessage(msg));
+                    }
+                } else {
+                    // If the document doesn't exist, create it
+                    setDoc(chatDocRef, { messages: [] });
+                }
+                lucide.createIcons();
+                chatWindow.scrollTop = chatWindow.scrollHeight; // Scroll to the bottom
+            }, (error) => {
+                console.error("Error listening to chat:", error);
+                chatMessagesContainer.innerHTML = `<p class="text-center text-red-500">Could not load chat history.</p>`;
+            });
+        }
+
+        /**
+         * Appends a message to the chat window.
+         * @param {object} message - The message object { sender, text }.
+         * @param {boolean} isTemp - If true, displays a temporary typing indicator instead of text.
+         */
+        function appendMessage({ sender, text }, isTemp = false) {
+            const tempId = isTemp ? 'id="temp-ai-message"' : '';
+            let messageHtml = '';
+            if (sender === 'user') {
+                messageHtml = `<div class="flex justify-end"><div class="chat-bubble bg-red-600 text-white p-3 rounded-lg rounded-br-none"><p class="text-sm">${text}</p></div></div>`;
+            } else if (isTemp) {
+                 messageHtml = `<div class="flex items-start space-x-3" ${tempId}><div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div><div class="chat-bubble bg-neutral-800 p-3 rounded-lg rounded-tl-none"><div class="typing-indicator"><span></span><span></span><span></span></div></div></div>`;
+            } else {
+                messageHtml = `<div class="flex items-start space-x-3"><div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div><div class="chat-bubble bg-neutral-800 p-3 rounded-lg rounded-tl-none"><p class="text-sm">${text}</p></div></div>`;
+            }
+            chatMessagesContainer.innerHTML += messageHtml;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        /**
+         * Removes the temporary "typing indicator" message.
+         */
+        function removeLastMessage() {
+            const tempMessage = document.getElementById('temp-ai-message');
+            if (tempMessage) tempMessage.remove();
+        }
+
+        /**
+         * Handles the entire chat submission process.
+         */
+        async function handleChat() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === "" || !chatDocRef) return;
+
+            // 1. Prepare and save the user's message to Firestore
+            const userMessageObject = { sender: 'user', text: userMessage, timestamp: serverTimestamp() };
+            chatInput.value = "";
+            chatInput.disabled = true; sendBtn.disabled = true;
+            await updateDoc(chatDocRef, { messages: arrayUnion(userMessageObject) });
+            
+            // 2. Show a temporary typing indicator in the UI
+            appendMessage({ sender: 'ai', text: '...' }, true);
+            
+            // 3. Call the Gemini API with a system prompt to provide context
+            const systemPrompt = "You are Sider AI, a helpful chatbot on a student project website. The project is a field study of a tech company called Strategy Inc., which specializes in Business Intelligence and Cybersecurity. Keep your answers concise and relevant to a student audience. Now, answer the user's question: ";
+            const aiResponseText = await callGeminiAPI(systemPrompt + userMessage);
+
+            // 4. Remove the typing indicator and save the actual AI response to Firestore
+            removeLastMessage();
+            const aiMessageObject = { sender: 'ai', text: aiResponseText, timestamp: serverTimestamp() };
+            await updateDoc(chatDocRef, { messages: arrayUnion(aiMessageObject) });
+            
+            // 5. Re-enable the input field for the user
+            chatInput.disabled = false; sendBtn.disabled = false;
+            chatInput.focus();
+        }
+
+        // Event listeners for sending a chat message
+        sendBtn.addEventListener('click', handleChat);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChat(); });
+        
+        // --- SWOT Insights Feature Logic ---
+        const generateSwotBtn = document.getElementById('generate-swot-insights');
+        const swotInsightsContainer = document.getElementById('swot-insights-container');
+        const swotInsightsText = document.getElementById('swot-insights-text');
+
+        // Event listener for the "Generate Insights" button
+        generateSwotBtn.addEventListener('click', async () => {
+            // Disable button and show loading state
+            generateSwotBtn.disabled = true;
+            generateSwotBtn.innerHTML = `<i data-lucide="loader-2" class="animate-spin mr-2"></i> Generating...`;
+            lucide.createIcons();
+            
+            // Show the insights container with a loading indicator
+            swotInsightsContainer.style.display = 'block';
+            swotInsightsText.innerHTML = '<div class="flex justify-center items-center"><div class="typing-indicator"><span></span><span></span><span></span></div><span class="ml-2">Analyzing...</span></div>';
+
+            // 1. Gather SWOT data directly from the HTML data attributes
+            const strengths = document.querySelector('[data-content*="Powerful AI"]').dataset.content;
+            const weaknesses = document.querySelector('[data-content*="High platform complexity"]').dataset.content;
+            const opportunities = document.querySelector('[data-content*="Huge growth potential"]').dataset.content;
+            const threats = document.querySelector('[data-content*="highly competitive market"]').dataset.content;
+
+            // 2. Construct a detailed prompt for the Gemini API
+            const prompt = `As a business strategy analyst, review the following SWOT analysis for a tech company called Strategy Inc. (specializing in Business Intelligence and cybersecurity):\n- Strengths: ${strengths}\n- Weaknesses: ${weaknesses}\n- Opportunities: ${opportunities}\n- Threats: ${threats}\n\nBased on this information, provide a concise, single-paragraph strategic recommendation for the company's future. Focus on how they can leverage their strengths to capitalize on opportunities while mitigating weaknesses and threats.`;
+
+            // 3. Call the Gemini API to get the strategic insights
+            const insights = await callGeminiAPI(prompt);
+            
+            // 4. Display the response and re-enable the button
+            swotInsightsText.innerHTML = insights.replace(/\n/g, '<br>'); // Format newlines for HTML
+            generateSwotBtn.disabled = false;
+            generateSwotBtn.innerHTML = `<i data-lucide="sparkles" class="mr-2"></i> Generate Strategic Insights`;
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>
+
